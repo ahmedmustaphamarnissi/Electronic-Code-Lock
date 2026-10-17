@@ -42,53 +42,8 @@ char password [4] = {'1', '2', '5', '7'};
 char input [4] ;
 
 unsigned long startTime = 0; 
-void setup()
-{
-  Wire.begin();
 
-  keypad.begin();
-
-  lcd.begin(16, 2);
-
-  lcd.setCursor(0, 0);
-  lcd.print("Entrer le code :");
-
-  lcd.setCursor(0, 1);
-}
-
-void loop()
-{
-  char key = keypad.getKey();
-  if(millis() - startTime > 7000 && count > 0){
-    count = 0;
-    lcd.setCursor(0, 1);
-    lcd.print("                ");
-    lcd.setCursor(0, 1);
-  }
-  if(key == 'C'){
-     if (count > 0)
-    {
-      count--;
-
-      lcd.setCursor(count, 1);
-      lcd.print(' ');
-
-      lcd.setCursor(count, 1);
-    }
-
-    return;
-  }
-  if(key =='D' && count ==4){
-      if(input[0] == password[0] && input[1] == password[1] && input[2] == password[2] && input[3] == password[3]){
-        lcd.clear();
-        lcd.setCursor(0, 0);
-        lcd.print("Code correcte");
-      }else{
-        lcd.clear();
-        lcd.setCursor(0, 0);
-        lcd.print("Code errone");
-      }
-     delay(3000);
+void showEntryCode(){
      lcd.clear();
 
      lcd.setCursor(0, 0);
@@ -96,13 +51,76 @@ void loop()
 
      lcd.setCursor(0, 1);
      count = 0;
+}
+void showPasswordResult(bool res){
+  lcd.clear();
+  lcd.setCursor(0, 0);
+if(res){
+  lcd.print("Code correcte");
+}
+else{
+   lcd.print("Code errone");
+}
+}
+void DeleteNumber(){
+      count--;
+      lcd.setCursor(count, 1);
+      lcd.print(' ');
+
+      lcd.setCursor(count, 1);
+}
+void ClearLcd(){
+    count = 0;
+    lcd.setCursor(0, 1);
+    lcd.print("                ");
+    lcd.setCursor(0, 1);
+}
+void setup()
+{
+  Wire.begin();
+
+  keypad.begin();
+
+  showEntryCode();
+}
+void loop()
+{
+  if(count ==4){
+      if(input[0] == password[0] && input[1] == password[1] && input[2] == password[2] && input[3] == password[3]){
+        showPasswordResult(true);
+      }
+      else{
+        showPasswordResult(false);
+      }
+     delay(3000);
+     showEntryCode();
      return;
   }
-  if (key && count < 4)
-  {
-    startTime = millis();
-    lcd.print('*');
-    input[count] = key;
-    count++;
+
+  char key = keypad.getKey();
+
+  if(millis() - startTime > 7000 && count > 0){
+    ClearLcd();
   }
+
+  if(key){
+
+    if(key=='C'){
+
+      if (count > 0)
+       {
+         DeleteNumber();
+       }
+      return;
+    }
+
+    else if(count <4){
+      startTime = millis();
+      lcd.print('*');
+      input[count] = key;
+      count++;
+    }
+
+  }
+
 }
