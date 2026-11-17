@@ -2,10 +2,13 @@
 #include <LiquidCrystal.h>
 #include <Keypad_I2C.h>
 #include <Wire.h>
+#include<sEOS.h>
 
 #define I2CAddress 0x20
 #define relay D8
 
+typedef enum { GET_CODE, CHECK_CODE, TRUE_RESULT, FALSE_RESULT } ETAT;
+ETAT etat = GET_CODE;
 const byte ROWS = 4;
 const byte COLS = 4;
 
@@ -43,26 +46,24 @@ char password [4] = {'1', '2', '5', '7'};
 char input [4] ;
 
 unsigned long startTime = 0; 
-void setup()
-{
+void reset(){
+  delay(3000);
+     digitalWrite(relay, LOW);
+     lcd.clear();
 
-  pinMode(relay, OUTPUT);
-  digitalWrite(relay, LOW);
-  Wire.begin();
+     lcd.setCursor(0, 0);
+     lcd.print("Entrer le code :");
 
-  keypad.begin();
-
-  lcd.begin(16, 2);
-
-  lcd.setCursor(0, 0);
-  lcd.print("Entrer le code :");
-
-  lcd.setCursor(0, 1);
+     lcd.setCursor(0, 1);
+     count = 0;
+     return;
 }
+void sEOS_Update(void){
 
-void loop()
-{
-  char key = keypad.getKey();
+  switch(etat)
+  {
+    case GET_CODE:{
+      char key = keypad.getKey();
   if(millis() - startTime > 7000 && count > 0){
     count = 0;
     lcd.setCursor(0, 1);
@@ -83,26 +84,7 @@ void loop()
     return;
   }
   if(count ==4){
-      if(input[0] == password[0] && input[1] == password[1] && input[2] == password[2] && input[3] == password[3]){
-        lcd.clear();
-        lcd.setCursor(0, 0);
-        lcd.print("Code correcte");
-        digitalWrite(relay, HIGH);
-      }else{
-        lcd.clear();
-        lcd.setCursor(0, 0);
-        lcd.print("Code errone");
-      }
-     delay(3000);
-     digitalWrite(relay, LOW);
-     lcd.clear();
-
-     lcd.setCursor(0, 0);
-     lcd.print("Entrer le code :");
-
-     lcd.setCursor(0, 1);
-     count = 0;
-     return;
+    etat = CHECK_CODE;
   }
   if (key && count < 4)
   {
@@ -111,4 +93,57 @@ void loop()
     input[count] = key;
     count++;
   }
+      break;
+}
+    case CHECK_CODE: {
+      if(input[0] == password[0] && input[1] == password[1] && input[2] == password[2] && input[3] == password[3]){
+        etat = TRUE_RESULT;
+      }else{
+        etat = FALSE_RESULT;
+      }
+      break;
+    }
+    case TRUE_RESULT: {
+      lcd.clear();
+        lcd.setCursor(0, 0);
+        lcd.print("Code correcte");
+        digitalWrite(relay, HIGH);
+        reset();
+        etat = GET_CODE;
+      break;
+    }
+    case FALSE_RESULT: {
+        lcd.clear();
+        lcd.setCursor(0, 0);
+        lcd.print("Code errone");
+        reset();
+        etat = GET_CODE;
+      break;
+    }
+  }
+}
+
+
+void setup()
+{
+
+  pinMode(relay, OUTPUT);
+  digitalWrite(relay, LOW);
+  Wire.begin();
+
+  keypad.begin();
+
+  lcd.begin(16, 2);
+
+  lcd.setCursor(0, 0);
+  lcd.print("Entrer le code :");
+
+  lcd.setCursor(0, 1);
+  sEOS_Init(TIM6, 20, HERTZ_FORMAT,sEOS_Update);
+
+}
+
+void loop()
+{
+  
 }
