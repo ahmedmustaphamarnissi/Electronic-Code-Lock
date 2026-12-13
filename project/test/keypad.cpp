@@ -2,13 +2,10 @@
 #include <LiquidCrystal.h>
 #include <Keypad_I2C.h>
 #include <Wire.h>
-#include<sEOS.h>
 
 #define I2CAddress 0x20
 #define relay D8
 
-typedef enum { GET_CODE, CHECK_CODE, TRUE_RESULT, FALSE_RESULT } ETAT;
-ETAT etat = GET_CODE;
 const byte ROWS = 4;
 const byte COLS = 4;
 
@@ -46,8 +43,25 @@ char password [4] = {'1', '2', '5', '7'};
 char input [4] ;
 
 unsigned long startTime = 0; 
+void setup()
+{
 
-void sEOS_Update(){
+  pinMode(relay, OUTPUT);
+  digitalWrite(relay, LOW);
+  Wire.begin();
+
+  keypad.begin();
+
+  lcd.begin(16, 2);
+
+  lcd.setCursor(0, 0);
+  lcd.print("Entrer le code :");
+
+  lcd.setCursor(0, 1);
+}
+
+void loop()
+{
   char key = keypad.getKey();
   if(millis() - startTime > 7000 && count > 0){
     count = 0;
@@ -97,29 +111,4 @@ void sEOS_Update(){
     input[count] = key;
     count++;
   }
-}
-
-
-void setup()
-{
-
-  pinMode(relay, OUTPUT);
-  digitalWrite(relay, LOW);
-  Wire.begin();
-
-  keypad.begin();
-
-  lcd.begin(16, 2);
-
-  lcd.setCursor(0, 0);
-  lcd.print("Entrer le code :");
-
-  lcd.setCursor(0, 1);
-  sEOS_Init(TIM6, 50, HERTZ_FORMAT,sEOS_Update);
-
-}
-
-void loop()
-{
-  
 }

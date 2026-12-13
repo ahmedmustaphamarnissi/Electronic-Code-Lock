@@ -74,13 +74,10 @@ void sEOS_Update(void){
      if (count > 0)
     {
       count--;
-
       lcd.setCursor(count, 1);
       lcd.print(' ');
-
       lcd.setCursor(count, 1);
     }
-
     return;
   }
   if(count ==4){
@@ -123,10 +120,8 @@ void sEOS_Update(void){
   }
 }
 
-
 void setup()
 {
-
   pinMode(relay, OUTPUT);
   digitalWrite(relay, LOW);
   Wire.begin();
@@ -140,10 +135,6 @@ void setup()
 
   lcd.setCursor(0, 1);
   sEOS_Init(TIM6, 20, HERTZ_FORMAT,sEOS_Update);
-
 }
 
-void loop()
-{
-  
-}
+void loop(){ }
